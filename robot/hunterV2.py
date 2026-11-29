@@ -59,7 +59,7 @@ class Hunter:
 
         for angle in [data.MAX_ANGLE, data.MID_ANGLE, data.MIN_ANGLE]:
             self._servo.angle = angle
-            sleep(0.1)
+            sleep(0.3)
             if self._camera.isObjectDetected(obj):
                 self._log.info(f"Object detected: {obj.name}")
                 return True
@@ -115,6 +115,7 @@ class Hunter:
     def hunt(self):
         while True:
             status = self._camera.getObjectsStatus()[Object.Ball]
+            input(status)
 
             if status == BallStatus.CAM_DETECTED:
                 self._log.info("Ball Detected!")
@@ -125,6 +126,7 @@ class Hunter:
                 self._log.info("Ball Not Found!")
                 if not self.spinSearch(Object.Ball):
                     input("Spin Search Failed!")
+                input()
 
 if __name__ == "__main__":
     h = Hunter(args)
