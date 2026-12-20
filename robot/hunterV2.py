@@ -114,19 +114,21 @@ class Hunter:
 
     def hunt(self):
         while True:
-            status = self._camera.getObjectsStatus()[Object.Ball]
-            input(status)
+            #status = self._camera.getObjectsStatus()[Object.Ball]
+            status = self._camera.isObjectDetected(Object.Ball)
+           # input(status)
 
-            if status == BallStatus.CAM_DETECTED:
+            if status == True:
                 self._log.info("Ball Detected!")
                 if self.goToObject(Object.Ball):
                     input("Got to Ball!")
+                  
 
-            if status == BallStatus.NOT_FOUND:
+            if status == False:
                 self._log.info("Ball Not Found!")
                 if not self.spinSearch(Object.Ball):
                     input("Spin Search Failed!")
-                input()
+                #input()
 
 if __name__ == "__main__":
     h = Hunter(args)

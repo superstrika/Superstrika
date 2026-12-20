@@ -25,7 +25,7 @@ def main() -> None:
     # Set manual focus to infinity
     picam.set_controls({
         "AfMode": 0,  # manual focus
-        "LensPosition": 50.0,  # focus to infinity
+        "LensPosition": 100.0,  # focus to infinity
     })
 
     print(f"Camera started. Resolution: {IMAGE_RES[0]}x{IMAGE_RES[1]}")
