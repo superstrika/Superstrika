@@ -120,6 +120,38 @@ class Hunter:
         self._motors.stophard()
         return False
 
+    def goToBallCombined(self, obj: Object = Object.Ball) -> bool:
+        self._log.info(f"Started Going (combined) to: {obj.name}")
+
+        target = data.BALL_IN_KICKER_DISTANCE if obj == Object.Ball else data.ROBOT_GOAl_DISTANCE
+
+        # Give up only after several frames in a row without the object. On a single missed
+        # frame the motors keep the last command.
+        misses = 0
+        while misses < data.OBJECT_LOST_FRAMES:
+            error = self._camera.getObjects()[obj]
+            if not error:
+                misses += 1
+                continue
+            misses = 0
+
+            if error.distance - target < data.BALL_IN_KICKER_DISTANCE:
+                self._log.info(f"Found Object (combined): {obj.name}")
+                self._motors.stophard()
+                return True
+
+            omega = max(-100, min(100, error.angle * 1.5))
+            speed = max(40, min(100, error.distance * 2))
+            if abs(error.angle) > 60:
+                speed = 40
+
+            rad = math.radians(error.angle)
+            self._motors.setSpeed(speed * math.sin(rad), speed * math.cos(rad), omega)
+
+        self._log.info(f"Lost Object (combined): {obj.name}")
+        self._motors.stophard()
+        return False
+
     def hunt(self):
         misses = 0
         while True:
