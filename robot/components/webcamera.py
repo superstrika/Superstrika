@@ -32,6 +32,16 @@ class WebCamera(IAICamera):
         if self._focalLength == 0.0:
             self.calibrate(50)
 
+    def flush(self, frames: int = 4) -> None:
+        """Drops frames the camera buffered before a movement.
+
+        Many USB/V4L2 cameras ignore CAP_PROP_BUFFERSIZE and keep about 4 frames queued. After the
+        servo or the robot moves, read() would return a frame from the old position. Call this
+        after every movement so the next detection shows where the camera points now.
+        """
+        for _ in range(frames):
+            self._webcam.grab()
+
     def captureFrame(self) -> None:
         ret, frame = self._webcam.read()
         if not ret:

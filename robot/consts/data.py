@@ -51,6 +51,9 @@ GO_TO_BALL_MIN_SPEED: float = 30
 ROBOT_GOAl_DISTANCE: int = 70
 
 BALL_IN_KICKER_DISTANCE: int = 0.5 # cm
+# The detector misses single frames now and then. An object only counts as lost after this many
+# frames in a row without it, so one bad frame does not restart the search.
+OBJECT_LOST_FRAMES: int = 5
 MOTOR_CROSS_ANGLE: int = 45
 
 """----------------------------------------------
