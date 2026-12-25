@@ -106,10 +106,12 @@ class Tuner:
         return True
 
     def printSettings(self) -> None:
-        print("\nSettings for set_controls():")
-        print('    "AfMode": 0,')
-        print(f'    "LensPosition": {self.focus:.1f},')
-        print(f'    "ScalerCrop": {self.cropArea()},')
+        crop = self.cropArea()
+        print("\nIn code:")
+        print(f"    RaspiCamera(..., lensPosition={self.focus:.1f}, scalerCrop={crop})")
+        print("From the command line:")
+        print(f"    python -m robot.components.raspiCamera --showLiveFeed "
+              f"--lensPosition {self.focus:.1f} --scalerCrop {' '.join(map(str, crop))}")
 
 
 def drawOverlay(frame, tuner: Tuner, sharpness: float, lensPosition) -> None:

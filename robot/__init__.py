@@ -15,4 +15,8 @@ parser.add_argument("--debug", action="store_true",
                     help="Enable debug mode.")
 parser.add_argument("--modelVersion", type=float, default=4.5,
                     help = "Model version (default: 4.5).")
+parser.add_argument("--lensPosition", type=float, default=50.0,
+                    help="RaspiCamera manual focus, from focus_tuner.py (default: 50).")
+parser.add_argument("--scalerCrop", type=int, nargs=4, default=None, metavar=("X", "Y", "W", "H"),
+                    help="RaspiCamera crop area, from focus_tuner.py (default: whole sensor).")
 args = parser.parse_args()

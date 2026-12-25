@@ -16,7 +16,16 @@ class RaspiCamera(IAICamera):
                  cameraIndex: int = 0,
                  showLiveFeed: bool = False,
                  saveFrames: bool = False,
+                 lensPosition: float = 50.0,
+                 scalerCrop: tuple[int, int, int, int] | None = None,
                  ):
+        """
+        lensPosition and scalerCrop are the values printed by robot/calibration/focus_tuner.py.
+
+        :param lensPosition: Manual focus in dioptres (1 / meters): 0 is infinity, higher is closer.
+        :param scalerCrop: Sensor area to use, as (x, y, width, height) in sensor pixels.
+                           None uses the whole sensor.
+        """
 
         super().__init__(modelPath=modelPath, imageRes=imageRes, focalLength=focalLength, objectNames=objectNames,
                          outputDir=outputDir, showLiveFeed=showLiveFeed, saveFrames=saveFrames)
@@ -27,12 +36,14 @@ class RaspiCamera(IAICamera):
         # Use the full-sensor mode so we get the entire FOV (smaller modes are often cropped).
         sensorW, sensorH = self._picam.sensor_resolution
 
-        # Ask the ISP for a frame with the SENSOR's aspect ratio (a square main size would make
-        # libcamera crop the sides). Scale it down so its short side is just big enough
-        # for the target resolution - the final square crop + resize happens in captureFrame().
+        # Ask the ISP for a frame with the same aspect ratio as the area we read (the crop, or the
+        # whole sensor), so the picture is not stretched or cut. Scale it down so its short side is
+        # just big enough for the target resolution - the final square crop + resize happens in
+        # captureFrame().
+        sourceW, sourceH = scalerCrop[2:] if scalerCrop is not None else (sensorW, sensorH)
         targetDim = max(imageRes)
-        scale = min(1.0, targetDim / min(sensorW, sensorH))
-        mainSize = (int(sensorW * scale) // 2 * 2, int(sensorH * scale) // 2 * 2)
+        scale = min(1.0, targetDim / min(sourceW, sourceH))
+        mainSize = (round(sourceW * scale) // 2 * 2, round(sourceH * scale) // 2 * 2)
 
         config = self._picam.create_preview_configuration(
             main={"size": mainSize, "format": "RGB888"},
@@ -45,10 +56,12 @@ class RaspiCamera(IAICamera):
 
         cameraControls = {
             "AfMode": 0,  # manual focus
-            "LensPosition": 50.0,  # focus to infinity
+            "LensPosition": lensPosition,
         }
-        # Make sure the ISP reads the whole sensor area (no digital zoom/crop).
-        if "ScalerCrop" in self._picam.camera_controls:
+        if scalerCrop is not None:
+            cameraControls["ScalerCrop"] = tuple(scalerCrop)
+        # Without a crop, make sure the ISP reads the whole sensor area (no digital zoom).
+        elif "ScalerCrop" in self._picam.camera_controls:
             cameraControls["ScalerCrop"] = self._picam.camera_controls["ScalerCrop"][1]
         self._picam.set_controls(cameraControls)
 
@@ -75,12 +88,19 @@ if __name__ == "__main__":
                         help="Camera index to use (default: 0).")
     parser.add_argument("--saveFrames", action="store_true",
                         help="Save every annotated frame to saved_frames/.")
+    # These two must also exist in robot/__init__.py, which parses the same command line first.
+    parser.add_argument("--lensPosition", type=float, default=50.0,
+                        help="Manual focus from focus_tuner.py (default: 50).")
+    parser.add_argument("--scalerCrop", type=int, nargs=4, default=None, metavar=("X", "Y", "W", "H"),
+                        help="Crop area from focus_tuner.py (default: whole sensor).")
     args = parser.parse_args()
 
     cam = RaspiCamera("robot/models/best-V4.5.onnx",
                       cameraIndex=args.camera,
                       showLiveFeed=args.showLiveFeed,
-                      saveFrames=args.saveFrames)
+                      saveFrames=args.saveFrames,
+                      lensPosition=args.lensPosition,
+                      scalerCrop=args.scalerCrop)
 
     try:
         while True:
