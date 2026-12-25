@@ -1,4 +1,5 @@
 import sys
+import argparse
 import robot.components.servo as servo
 from time import sleep
 import gpiozero
@@ -14,16 +15,17 @@ from robot.processes.pidCalc import PidCalc
 import robot.processes.gyroMovement as gyroMovement
 import robot.processes.MultipleMotors as multipleMotors
 import threading
-from robot.hunter import Hunt
+from robot.hunterV2 import Hunter
+from . import args
 
 try:
     from machine import I2C
 except ImportError:
     from smbus2 import SMBus as I2C  # For RPI compatibility
 
-class Ride(Hunt):
-    def __init__(self, debug=False):
-        super().__init__(debug=debug)
+class Ride(Hunter):
+    def __init__(self, args: argparse.Namespace):
+        super().__init__(args)
 
         self.log = logging.LoggerAdapter(
             logging.getLogger(__name__),
@@ -31,31 +33,31 @@ class Ride(Hunt):
         )
 
     def joyRide(self):
-        """
-        self.gyroMovement.move_forward_cm(50, (0, 100))
+        
+        self._gyroMovement.move_forward_cm(50, (0, 100))
 
         input()
 
-        self.gyroMovement.move_forward_cm(50, (0, -100))
+        self._gyroMovement.move_forward_cm(50, (0, -100))
 
         input()
 
-        self.gyroMovement.move_forward_cm(50, (100, 100))
+        self._gyroMovement.move_forward_cm(50, (100, 100))
 
         input()
 
-        self.gyroMovement.move_forward_cm(50, (-100, 0))
+        self._gyroMovement.move_forward_cm(50, (-100, 0))
 
         input()
 
-        self.gyroMovement.move_forward_cm(50, (0, -100))
+        self._gyroMovement.move_forward_cm(50, (0, -100))
 
         input()
-        """
-        while True:
-            self.goToBall(obj=enum.Object.BlueGoal)
+        
+        # while True:
+        #     self.goToBall(obj=enum.Object.BlueGoal)
 
 if __name__ == "__main__":
-    j = Ride()
+    j = Ride(args)
     j.joyRide()
 

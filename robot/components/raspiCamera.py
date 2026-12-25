@@ -77,7 +77,7 @@ if __name__ == "__main__":
                         help="Save every annotated frame to saved_frames/.")
     args = parser.parse_args()
 
-    cam = RaspiCamera("robot/models/best-V4.5.onnx",
+    cam = RaspiCamera("robot/models/best-V8.0.onnx",
                       cameraIndex=args.camera,
                       showLiveFeed=args.showLiveFeed,
                       saveFrames=args.saveFrames)
